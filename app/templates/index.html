@@ -1,8 +1,56 @@
 <!DOCTYPE html>
 <html>
-<head><title>Team Task Board</title></head>
+<head>
+    <title>Team Task Board</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 40px auto;
+        }
+
+        li {
+            margin: 6px 0;
+        }
+    </style>
+</head>
 <body>
-  <h1>Team Task Board</h1>
-  <p>Coming soon.</p>
+    <h1>Team Task Board</h1>
+
+    <input id="title" placeholder="New task">
+    <button onclick="addTask()">Add</button>
+
+    <ul id="list"></ul>
+
+    <script>
+        async function load() {
+            const res = await fetch("/api/tasks");
+            const tasks = await res.json();
+
+            const list = document.getElementById("list");
+            list.innerHTML = "";
+
+            tasks.forEach(t => {
+                const li = document.createElement("li");
+                li.textContent = t.title;
+                list.appendChild(li);
+            });
+        }
+
+        async function addTask() {
+            const input = document.getElementById("title");
+
+            await fetch("/api/tasks", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({title: input.value})
+            });
+
+            input.value = "";
+            load();
+        }
+
+        load();
+    </script>
 </body>
 </html>
